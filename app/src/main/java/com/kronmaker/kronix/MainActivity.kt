@@ -29,10 +29,10 @@ import kotlinx.coroutines.flow.collect
 import android.os.Handler
 import android.os.Looper
 
-private val Night = Color(0xFF080F1D)
-private val Panel = Color(0xFF111D30)
-private val Cyan = Color(0xFF55DDF5)
-private val Muted = Color(0xFF91A4BA)
+private val Night = Color(0xFF111214)
+private val Panel = Color(0xFF1A1B1E)
+private val Cyan = Color(0xFFE5E5E5)
+private val Muted = Color(0xFF96989D)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -83,12 +83,14 @@ fun AuthScreen(auth: FirebaseAuth, pendingEmail: String?) {
     var info by remember { mutableStateOf("") }
     var error by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
-    val cream = Color(0xFFF4F1EA)
-    val coral = Color(0xFFE18467)
+    val cream = Color(0xFFF2F2F2)
+    val coral = Color(0xFFE0E0E0)
 
     Column(
-        modifier = Modifier.fillMaxSize().background(Color(0xFF111111))
-            .padding(horizontal = 24.dp, vertical = 18.dp),
+        modifier = Modifier.fillMaxSize()
+            .windowInsetsPadding(WindowInsets.systemBars)
+            .background(Night)
+            .padding(horizontal = 22.dp, vertical = 14.dp),
         horizontalAlignment = Alignment.Start
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -97,25 +99,25 @@ fun AuthScreen(auth: FirebaseAuth, pendingEmail: String?) {
             Text("KRONIX", color = cream, fontSize = 32.sp,
                 fontFamily = androidx.compose.ui.text.font.FontFamily.Serif)
             Spacer(Modifier.weight(1f))
-            Text("1 GEN", color = Color(0xFF8F8B84), fontSize = 10.sp, letterSpacing = 2.sp)
+            Text("1 GEN", color = Muted, fontSize = 10.sp, letterSpacing = 2.sp)
         }
         Spacer(Modifier.height(22.dp))
         Box(
             modifier = Modifier.fillMaxWidth().weight(1f).defaultMinSize(minHeight = 170.dp)
-                .background(Color(0xFF292929), RoundedCornerShape(34.dp)),
+                .background(Panel, RoundedCornerShape(30.dp)),
             contentAlignment = Alignment.Center
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Box(Modifier.size(112.dp).background(Color(0xFF383838), RoundedCornerShape(34.dp)),
+                Box(Modifier.size(104.dp).background(Color(0xFF242528), RoundedCornerShape(30.dp)),
                     contentAlignment = Alignment.Center) {
                     Text("K", color = coral, fontSize = 82.sp,
                         fontFamily = androidx.compose.ui.text.font.FontFamily.Serif)
                 }
                 Spacer(Modifier.height(16.dp))
-                Text("ТВОЙ ИИ. ТВОИ ПРАВИЛА.", color = Color(0xFFECEAE5),
+                Text("ТВОЙ ИИ. ТВОИ ПРАВИЛА.", color = Color(0xFFE8E8E8),
                     fontSize = 11.sp, letterSpacing = 2.sp)
                 Spacer(Modifier.height(7.dp))
-                Text("Думай шире.", color = Color(0xFFBDB9B1), fontSize = 17.sp,
+                Text("Думай шире.", color = Muted, fontSize = 17.sp,
                     fontFamily = androidx.compose.ui.text.font.FontFamily.Serif)
             }
         }
@@ -130,11 +132,11 @@ fun AuthScreen(auth: FirebaseAuth, pendingEmail: String?) {
         OutlinedTextField(
             value = email, onValueChange = { email = it; error = ""; info = "" },
             modifier = Modifier.fillMaxWidth(), singleLine = true,
-            placeholder = { Text("Введите электронную почту", color = Color(0xFF99958E)) },
+            placeholder = { Text("Введите электронную почту", color = Muted) },
             shape = RoundedCornerShape(30.dp),
             colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = Color(0xFF77736D), unfocusedBorderColor = Color(0xFF454545),
-                focusedTextColor = cream, unfocusedTextColor = cream, cursorColor = coral
+                focusedBorderColor = Color(0xFFBFC1C5), unfocusedBorderColor = Color(0xFF484A4E),
+                focusedTextColor = cream, unfocusedTextColor = cream, cursorColor = Color(0xFFE5E5E5)
             )
         )
         if (!isForgot) {
@@ -205,7 +207,7 @@ fun AuthScreen(auth: FirebaseAuth, pendingEmail: String?) {
             enabled = !busy,
             modifier = Modifier.fillMaxWidth().height(62.dp),
             shape = RoundedCornerShape(40.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = cream, contentColor = Color(0xFF191919))
+            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFE7E7E7), contentColor = Color(0xFF17181A))
         ) {
             Text(if (busy) "Подожди…" else when {
                 isForgot -> "Отправить письмо"
@@ -225,7 +227,7 @@ fun AuthScreen(auth: FirebaseAuth, pendingEmail: String?) {
             }
         }
         Text("Продолжая, ты принимаешь условия использования KRONIX.",
-            modifier = Modifier.fillMaxWidth(), color = Color(0xFF77736D),
+            modifier = Modifier.fillMaxWidth(), color = Color(0xFF77797E),
             fontSize = 10.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
 }
@@ -304,7 +306,11 @@ fun KronixHome(onSignOut: () -> Unit) {
         }
     }
 
-    Column(Modifier.fillMaxSize().background(Night)) {
+    Column(
+        Modifier.fillMaxSize()
+            .windowInsetsPadding(WindowInsets.systemBars)
+            .background(Night)
+    ) {
         // ChatGPT-inspired compact conversation header
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
@@ -318,7 +324,7 @@ fun KronixHome(onSignOut: () -> Unit) {
                     color = Muted, fontSize = 11.sp)
             }
             TextButton(onClick = { showTools = true }) {
-                Text(if (modelReady) "●" else "⚙", color = if (modelReady) Color(0xFF75E6A3) else Muted, fontSize = 19.sp)
+                Text(if (modelReady) "●" else "⚙", color = Color(0xFFE1E1E1), fontSize = 19.sp)
             }
             TextButton(onClick = {
                 messages = listOf(ChatMessage("assistant", "Новый чат начат. Чем могу помочь?"))
@@ -340,7 +346,7 @@ fun KronixHome(onSignOut: () -> Unit) {
         }
         if (aiError.isNotBlank()) {
             Text(aiError, Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 6.dp),
-                color = Color(0xFFFF8A80), fontSize = 11.sp)
+                color = Color(0xFFD0D0D0), fontSize = 11.sp)
         }
 
         if (messages.size == 1 && messages[0].role == "assistant") {
@@ -350,7 +356,7 @@ fun KronixHome(onSignOut: () -> Unit) {
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Box(
-                    Modifier.size(58.dp).background(Cyan.copy(alpha = .12f), RoundedCornerShape(20.dp)),
+                    Modifier.size(58.dp).background(Cyan.copy(alpha = .10f), RoundedCornerShape(20.dp)),
                     contentAlignment = Alignment.Center
                 ) { Text("K", color = Cyan, fontSize = 34.sp, fontWeight = FontWeight.Bold) }
                 Spacer(Modifier.height(18.dp))
@@ -457,7 +463,7 @@ fun KronixHome(onSignOut: () -> Unit) {
                             Text(
                                 message.text.ifBlank { "Думаю…" },
                                 Modifier.weight(1f).padding(top = 3.dp),
-                                color = Color(0xFFE9EDF3), fontSize = 15.sp, lineHeight = 23.sp
+                                color = Color(0xFFE7E7E8), fontSize = 15.sp, lineHeight = 23.sp
                             )
                         }
                     }
@@ -566,7 +572,7 @@ fun KronixHome(onSignOut: () -> Unit) {
                             }.onFailure { aiError = "Не удалось открыть сайт." }
                         }
                     }) { Text("Открыть сайт") }
-                    TextButton(onClick = onSignOut) { Text("Выйти из аккаунта", color = Color(0xFFFF8A80)) }
+                    TextButton(onClick = onSignOut) { Text("Выйти из аккаунта", color = Color(0xFFD0D0D0)) }
                 }
             },
             confirmButton = { TextButton(onClick = { showTools = false }) { Text("Готово") } }
