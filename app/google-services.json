@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "667895265671",
+    "project_id": "kronix-5574a",
+    "storage_bucket": "kronix-5574a.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:667895265671:android:bca3b318dd08b17640bb22",
+        "android_client_info": {
+          "package_name": "com.kronmaker.kronix"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB629y7PtdiW1Si59tWDWt5p_KaY9W4OEKI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
