@@ -37,6 +37,8 @@ private val Muted = Color(0xFF96989D)
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        window.statusBarColor = android.graphics.Color.rgb(17, 18, 20)
+        window.navigationBarColor = android.graphics.Color.rgb(17, 18, 20)
         setContent { KronixRoot() }
     }
 }
