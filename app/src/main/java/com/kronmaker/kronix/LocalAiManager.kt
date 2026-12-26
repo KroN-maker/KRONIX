@@ -1,8 +1,7 @@
 package com.kronmaker.kronix
 
 import android.content.Context
-import com.arm.aichat.AiChat
-import com.arm.aichat.InferenceEngine
+import com.kronmaker.kronix.engine.QueenEngine
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
@@ -13,7 +12,7 @@ import java.net.URL
 import java.security.MessageDigest
 
 class LocalAiManager(context: Context) {
-    val engine: InferenceEngine = AiChat.getInferenceEngine(context.applicationContext)
+    val engine = QueenEngine(context.applicationContext)
     private val modelDir = File(context.filesDir, "models").apply {
         if (!exists() && !mkdirs()) throw IllegalStateException("Не удалось создать папку для модели.")
     }
@@ -117,7 +116,7 @@ class LocalAiManager(context: Context) {
         )
     }
 
-    fun answer(prompt: String): Flow<String> = engine.sendUserPrompt(prompt, 320)
+    fun answer(prompt: String): Flow<String> = engine.generate(prompt, 320)
 
     companion object {
         const val MODEL_SIZE_BYTES = 1_282_439_264L
