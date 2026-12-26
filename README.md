@@ -24,7 +24,7 @@ The first generation of an independent, Android-first AI assistant.
 6. Add theme, personality, and performance settings for Android phones.
 
 ## Current status
-The repository currently contains the Android UI prototype, internet permission, URL handoff to Android's browser chooser, and a GitHub Actions workflow for a debug APK. The AI model and web-search engine are not connected yet. The current chat response is a placeholder, not a working AI answer.
+The repository now includes the official llama.cpp Android inference library as a pinned source checkout in CI, a local Qwen3-1.7B Q4_K_M model downloader, and chat wiring to the on-device inference API. The model is downloaded separately (about 1.28 GB) and is not bundled into the APK. The first native build and on-device inference still require successful CI validation and a real-device test. Web search is not implemented.
 
 ## Build
 Pushing to main triggers the Android Debug APK workflow. On success, GitHub Actions uploads app-debug.apk as a workflow artifact.
