@@ -14,3 +14,5 @@ dependencyResolutionManagement {
 }
 rootProject.name = "KRONIX"
 include(":app")
+include(":llama")
+project(":llama").projectDir = file("llama-runtime")
