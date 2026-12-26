@@ -1,5 +1,7 @@
 package com.kronmaker.kronix
 
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -12,6 +14,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -31,7 +34,9 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun KronixScreen() {
     var prompt by remember { mutableStateOf("") }
-    var messages by remember { mutableStateOf(listOf("KRONIX запущен. Локальный ИИ-движок пока подключается.")) }
+    var webAddress by remember { mutableStateOf("https://www.google.com") }
+    var messages by remember { mutableStateOf(listOf("KRONIX запущен. Браузер можно открыть через системный выбор приложений. ИИ и веб-поиск ещё подключаются.")) }
+    val context = LocalContext.current
 
     MaterialTheme(colorScheme = darkColorScheme(
         background = Night, surface = Panel, primary = Cyan,
@@ -48,15 +53,54 @@ fun KronixScreen() {
                 Spacer(Modifier.width(12.dp))
                 Column {
                     Text("KRONIX", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-                    Text("ЛОКАЛЬНЫЙ ИИ · ПРОТОТИП", color = Muted, fontSize = 10.sp, letterSpacing = 1.4.sp)
+                    Text("AI ASSISTANT · ONLINE TOOLS", color = Muted, fontSize = 10.sp, letterSpacing = 1.4.sp)
                 }
                 Spacer(Modifier.weight(1f))
                 Text("●", color = Cyan)
             }
             Spacer(Modifier.height(22.dp))
             Text("Привет. Я Кроникс.", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Bold)
-            Text("Мой следующий шаг — научиться отвечать полностью офлайн.", color = Muted, fontSize = 14.sp)
-            Spacer(Modifier.height(18.dp))
+            Text("Интернет-инструменты и браузеры будут доступны из приложения.", color = Muted, fontSize = 14.sp)
+            Spacer(Modifier.height(16.dp))
+
+            Surface(color = Panel, shape = RoundedCornerShape(18.dp)) {
+                Column(Modifier.fillMaxWidth().padding(12.dp)) {
+                    Text("ОТКРЫТЬ САЙТ В БРАУЗЕРЕ", color = Cyan, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.height(8.dp))
+                    OutlinedTextField(
+                        value = webAddress,
+                        onValueChange = { webAddress = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        placeholder = { Text("Адрес сайта") },
+                        shape = RoundedCornerShape(14.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = Cyan, unfocusedBorderColor = Muted.copy(alpha = .35f),
+                            focusedTextColor = Color.White, unfocusedTextColor = Color.White
+                        )
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Button(
+                        onClick = {
+                            val raw = webAddress.trim()
+                            if (raw.isNotEmpty()) {
+                                val normalized = if (raw.startsWith("http://") || raw.startsWith("https://")) raw else "https://$raw"
+                                runCatching {
+                                    val viewIntent = Intent(Intent.ACTION_VIEW, Uri.parse(normalized))
+                                    context.startActivity(Intent.createChooser(viewIntent, "Выбери браузер"))
+                                }.onFailure {
+                                    messages = messages + "KRONIX: Не удалось открыть ссылку. Проверь адрес и наличие браузера."
+                                }
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(14.dp)
+                    ) { Text("Выбрать браузер и открыть") }
+                    Text("Chrome, Firefox, Opera, Яндекс Браузер и другие установленные приложения появятся, если Android поддерживает открытие ссылки.", color = Muted, fontSize = 10.sp)
+                }
+            }
+
+            Spacer(Modifier.height(14.dp))
             LazyColumn(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 items(messages.size) { index ->
                     Surface(color = Panel, shape = RoundedCornerShape(18.dp)) {
@@ -79,7 +123,7 @@ fun KronixScreen() {
                 Button(
                     onClick = {
                         if (prompt.isNotBlank()) {
-                            messages = messages + "Ты: $prompt" + "KRONIX: Мой локальный движок ещё не подключён. Это пока интерфейсный прототип."
+                            messages = messages + "Ты: $prompt" + "KRONIX: Мой ИИ-движок и онлайн-поиск ещё не подключены. Пока работает интерфейсный прототип."
                             prompt = ""
                         }
                     },
@@ -88,7 +132,7 @@ fun KronixScreen() {
                 ) { Text("➤") }
             }
             Spacer(Modifier.height(8.dp))
-            Text("Работа без интернета появится после подключения модели на устройстве.", color = Muted, fontSize = 10.sp)
+            Text("Браузер открывается через Android; чтение вкладок и управление ими потребуют отдельной интеграции.", color = Muted, fontSize = 10.sp)
         }
     }
 }
