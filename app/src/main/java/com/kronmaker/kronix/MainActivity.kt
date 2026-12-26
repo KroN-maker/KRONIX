@@ -53,7 +53,7 @@ fun KronixScreen() {
                 Spacer(Modifier.width(12.dp))
                 Column {
                     Text("KRONIX", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-                    Text("AI ASSISTANT · ONLINE TOOLS", color = Muted, fontSize = 10.sp, letterSpacing = 1.4.sp)
+                    Text("FIRST GENERATION · ONLINE TOOLS", color = Muted, fontSize = 10.sp, letterSpacing = 1.2.sp)
                 }
                 Spacer(Modifier.weight(1f))
                 Text("●", color = Cyan)
