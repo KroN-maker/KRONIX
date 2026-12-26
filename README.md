@@ -1,23 +1,30 @@
-# KRONIX
+# KRONIX 1 GEN
 
-KRONIX is an Android-first AI assistant project.
+The first generation of an independent, Android-first AI assistant.
 
-## Product direction
-- The assistant's core language model is intended to run on the phone using an open model/runtime; it is not a Claude or ChatGPT wrapper.
-- Internet access is available for online search and browser-based tools.
-- Chat history, preferences, and local assistant data are stored on-device.
-- Customizable dark navy/cyan, dark, and light themes.
-- Friendly, confident assistant personality.
+## Product principles
+- KRONIX is not a wrapper around Claude or ChatGPT.
+- The target is an open-weight language model running directly on the Android device.
+- Internet access is used for web search and browser features; the assistant should retain an offline-capable local core.
+- Chat history and preferences should be stored locally and remain under the user's control.
+- Personality: friendly, clever, confident, with humor and a distinct character.
+- Interface direction: customizable dark navy/cyan, dark premium, and light/blue themes.
 
-## Browser and web features
-Planned capabilities:
-- Search the web and summarize results with source links.
-- Open links in installed Android browsers (such as Chrome, Firefox, or another browser selected by the user).
-- Add an in-app browsing view and page-content handoff to KRONIX, with clear user consent before sensitive actions.
-- Browser access is not implemented in this initial scaffold yet.
+## Browser support
+- The app can hand a URL to Android's system app chooser. The user can select any compatible installed browser, including Chrome, Firefox, Opera, or Yandex Browser when installed and registered to open links.
+- Directly reading browser tabs, extracting page contents, and controlling browser sessions are not implemented yet.
+- Web search with citations and page summarization are planned next.
 
-## Current prototype
-This first project scaffold provides the Android app shell and a GitHub Actions debug-APK build. **The language model, web search, and browser integration are not connected yet.** The next engineering steps are to integrate a compatible model runtime and add web-search/browser components.
+## Generation 1 roadmap
+1. Stabilize the Android app shell and repeatable APK builds.
+2. Integrate an on-device open model runtime and model download/import flow.
+3. Add local conversation history, memory controls, and model settings.
+4. Add web search with source links and page summarization.
+5. Add an in-app browser/page handoff with user approval for sensitive actions.
+6. Add theme, personality, and performance settings for Android phones.
+
+## Current status
+The repository currently contains the Android UI prototype, internet permission, URL handoff to Android's browser chooser, and a GitHub Actions workflow for a debug APK. The AI model and web-search engine are not connected yet. The current chat response is a placeholder, not a working AI answer.
 
 ## Build
-Push to `main` or run the **Android Debug APK** workflow manually. The workflow uploads an installable debug APK as an artifact.
+Pushing to main triggers the Android Debug APK workflow. On success, GitHub Actions uploads app-debug.apk as a workflow artifact.
