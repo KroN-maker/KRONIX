@@ -20,6 +20,14 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.google.firebase.auth.FirebaseAuth
+import com.arm.aichat.InferenceEngine
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.collect
+import android.os.Handler
+import android.os.Looper
 
 private val Night = Color(0xFF080F1D)
 private val Panel = Color(0xFF111D30)
@@ -243,12 +251,37 @@ fun AuthScreen(auth: FirebaseAuth, pendingEmail: String?) {
 
 @Composable
 fun KronixHome(onSignOut: () -> Unit) {
+    val context = LocalContext.current
+    val ai = remember(context) { LocalAiManager(context) }
+    val aiState by ai.engine.state.collectAsState()
+    val scope = rememberCoroutineScope()
+
     var prompt by remember { mutableStateOf("") }
     var webAddress by remember { mutableStateOf("https://www.google.com") }
     var messages by remember {
-        mutableStateOf(listOf("KRONIX запущен. Браузер можно открыть через системный выбор приложений. ИИ и веб-поиск ещё подключаются."))
+        mutableStateOf(listOf("Привет! Я KRONIX. Скачай локальную модель, чтобы включить мой собственный ИИ."))
     }
-    val context = LocalContext.current
+    var hasModel by remember { mutableStateOf(ai.hasModel) }
+    var downloading by remember { mutableStateOf(false) }
+    var downloadProgress by remember { mutableIntStateOf(0) }
+    var loadingModel by remember { mutableStateOf(false) }
+    var aiError by remember { mutableStateOf("") }
+
+    val modelReady = aiState is InferenceEngine.State.ModelReady
+
+    LaunchedEffect(aiState, hasModel) {
+        if (hasModel && aiState is InferenceEngine.State.Initialized && !loadingModel) {
+            loadingModel = true
+            aiError = ""
+            try {
+                ai.loadModel()
+            } catch (error: Exception) {
+                aiError = error.localizedMessage ?: "Не удалось загрузить модель."
+            } finally {
+                loadingModel = false
+            }
+        }
+    }
 
     Column(Modifier.fillMaxSize().background(Night).padding(18.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -259,16 +292,84 @@ fun KronixHome(onSignOut: () -> Unit) {
             Spacer(Modifier.width(12.dp))
             Column {
                 Text("KRONIX", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-                Text("FIRST GENERATION · ONLINE TOOLS", color = Muted, fontSize = 10.sp, letterSpacing = 1.2.sp)
+                Text("1 GEN · LOCAL AI", color = Muted, fontSize = 10.sp, letterSpacing = 1.2.sp)
             }
             Spacer(Modifier.weight(1f))
             TextButton(onClick = onSignOut) { Text("Выйти") }
         }
-        Spacer(Modifier.height(22.dp))
-        Text("Привет. Я Кроникс.", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Bold)
-        Text("Интернет-инструменты и браузеры будут доступны из приложения.", color = Muted, fontSize = 14.sp)
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(14.dp))
 
+        Surface(color = Panel, shape = RoundedCornerShape(18.dp)) {
+            Column(Modifier.fillMaxWidth().padding(14.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("МОЗГ KRONIX", color = Cyan, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.weight(1f))
+                    Text(
+                        when {
+                            modelReady -> "РАБОТАЕТ OFFLINE"
+                            loadingModel -> "ЗАГРУЗКА МОДЕЛИ"
+                            downloading -> "СКАЧИВАНИЕ"
+                            hasModel -> "МОДЕЛЬ НАЙДЕНА"
+                            else -> "НЕ УСТАНОВЛЕН"
+                        },
+                        color = if (modelReady) Color(0xFF75E6A3) else Muted,
+                        fontSize = 9.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+                Spacer(Modifier.height(7.dp))
+                Text("Qwen3 1.7B · Q4_K_M · около 1,28 ГБ", color = Color.White, fontSize = 14.sp)
+                if (downloading) {
+                    Spacer(Modifier.height(8.dp))
+                    LinearProgressIndicator(
+                        progress = { downloadProgress / 100f },
+                        modifier = Modifier.fillMaxWidth(),
+                        color = Cyan,
+                        trackColor = Night
+                    )
+                    Text("$downloadProgress%", color = Muted, fontSize = 11.sp)
+                }
+                if (!hasModel && !downloading) {
+                    Spacer(Modifier.height(8.dp))
+                    Button(
+                        onClick = {
+                            scope.launch {
+                                downloading = true
+                                downloadProgress = 0
+                                aiError = ""
+                                try {
+                                    ai.downloadModel { value ->
+                                        Handler(Looper.getMainLooper()).post { downloadProgress = value }
+                                    }
+                                    hasModel = ai.hasModel
+                                } catch (error: Exception) {
+                                    aiError = error.localizedMessage ?: "Ошибка скачивания модели."
+                                } finally {
+                                    downloading = false
+                                }
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(13.dp),
+                        enabled = !downloading
+                    ) { Text("Скачать мозг KRONIX") }
+                }
+                if (loadingModel) {
+                    Spacer(Modifier.height(6.dp))
+                    Text("Загружаю модель в память телефона…", color = Muted, fontSize = 11.sp)
+                }
+                if (aiError.isNotBlank()) {
+                    Spacer(Modifier.height(6.dp))
+                    Text(aiError, color = Color(0xFFFF8A80), fontSize = 11.sp)
+                }
+                if (modelReady) {
+                    Spacer(Modifier.height(5.dp))
+                    Text("Локальный ИИ готов отвечать без интернета.", color = Color(0xFF75E6A3), fontSize = 11.sp)
+                }
+            }
+        }
+
+        Spacer(Modifier.height(12.dp))
         Surface(color = Panel, shape = RoundedCornerShape(18.dp)) {
             Column(Modifier.fillMaxWidth().padding(12.dp)) {
                 Text("ОТКРЫТЬ САЙТ В БРАУЗЕРЕ", color = Cyan, fontSize = 11.sp, fontWeight = FontWeight.Bold)
@@ -302,14 +403,10 @@ fun KronixHome(onSignOut: () -> Unit) {
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(14.dp)
                 ) { Text("Выбрать браузер и открыть") }
-                Text(
-                    "Chrome, Firefox, Opera, Яндекс Браузер и другие установленные приложения появятся, если Android поддерживает открытие ссылки.",
-                    color = Muted, fontSize = 10.sp
-                )
             }
         }
 
-        Spacer(Modifier.height(14.dp))
+        Spacer(Modifier.height(12.dp))
         LazyColumn(
             Modifier.weight(1f).fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -322,7 +419,8 @@ fun KronixHome(onSignOut: () -> Unit) {
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(
-                value = prompt, onValueChange = { prompt = it },
+                value = prompt,
+                onValueChange = { prompt = it },
                 modifier = Modifier.weight(1f),
                 placeholder = { Text("Напиши Крониксу…", color = Muted) },
                 shape = RoundedCornerShape(18.dp),
@@ -334,18 +432,39 @@ fun KronixHome(onSignOut: () -> Unit) {
             Spacer(Modifier.width(8.dp))
             Button(
                 onClick = {
-                    if (prompt.isNotBlank()) {
-                        messages = messages + "Ты: $prompt" + "KRONIX: Мой ИИ-движок и онлайн-поиск ещё не подключены. Пока работает интерфейсный прототип."
+                    val question = prompt.trim()
+                    if (question.isNotEmpty()) {
+                        messages = messages + "Ты: $question"
                         prompt = ""
+                        if (modelReady) {
+                            messages = messages + "KRONIX: "
+                            val answerIndex = messages.lastIndex
+                            scope.launch {
+                                try {
+                                    val answer = StringBuilder()
+                                    ai.answer(question).collect { token ->
+                                        answer.append(token)
+                                        messages = messages.toMutableList().also {
+                                            it[answerIndex] = "KRONIX: $answer"
+                                        }
+                                    }
+                                } catch (error: Exception) {
+                                    messages = messages + "KRONIX: Ошибка генерации: ${error.localizedMessage ?: "попробуй ещё раз"}"
+                                }
+                            }
+                        } else {
+                            messages = messages + "KRONIX: Сначала скачай и загрузи мою локальную модель в блоке «Мозг KRONIX»."
+                        }
                     }
                 },
+                enabled = !downloading && !loadingModel,
                 shape = RoundedCornerShape(16.dp),
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 18.dp)
             ) { Text("➤") }
         }
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(6.dp))
         Text(
-            "Браузер открывается через Android; чтение вкладок и управление ими потребуют отдельной интеграции.",
+            "После установки модели обычный чат работает на телефоне без облачного ИИ.",
             color = Muted, fontSize = 10.sp
         )
     }
