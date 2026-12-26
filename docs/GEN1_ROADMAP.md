@@ -8,8 +8,10 @@
 - [x] Set app identity to KRONIX 1 GEN / version 1.0.0
 
 ## Milestone B: Local intelligence
-- [ ] Select a compatible open-weight model after measuring device memory and performance
-- [ ] Integrate an Android-compatible inference runtime
+- [x] Set an initial device-aware model target: Qwen3-1.7B Instruct, GGUF Q4_K_M (candidate; must be benchmarked on the target phone)
+- [x] Select llama.cpp as the initial Android inference-runtime direction
+- [ ] Benchmark Qwen3-1.7B Q4_K_M on Redmi Note 13 Pro 4G; keep Qwen3-0.6B Q4 as the low-memory fallback
+- [ ] Integrate the llama.cpp Android runtime
 - [ ] Add model download/import, storage checks, and model selection
 - [ ] Stream generated tokens into the chat UI
 - [ ] Keep ordinary chat available offline after the model is installed
