@@ -15,12 +15,12 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyB629y7PtdiW1Si59tWDWt5p_KaY9W4OEKI"
+          "current_key": "AIzaSyB629y7PtdiW1Si59tWDWt5p_KY9W4OEKI"
         }
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": {}
         }
       }
     }
