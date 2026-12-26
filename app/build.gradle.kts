@@ -7,14 +7,14 @@ plugins {
 
 android {
     namespace = "com.kronmaker.kronix"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.kronmaker.kronix"
-        minSdk = 26
-        targetSdk = 35
-        versionCode = 2
-        versionName = "1.1.0"
+        minSdk = 33
+        targetSdk = 36
+        versionCode = 3
+        versionName = "1.2.0"
     }
 
     buildFeatures { compose = true }
@@ -26,6 +26,8 @@ android {
 }
 
 dependencies {
+    implementation(project(":llama"))
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
     implementation(platform("androidx.compose:compose-bom:2024.12.01"))
     implementation(platform("com.google.firebase:firebase-bom:33.7.0"))
     implementation("com.google.firebase:firebase-auth")
