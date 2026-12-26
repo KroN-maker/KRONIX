@@ -260,7 +260,7 @@ fun KronixHome(onSignOut: () -> Unit) {
             try {
                 ai.loadModel()
             } catch (error: Exception) {
-                aiError = error.localizedMessage ?: "Не удалось загрузить модель."
+                aiError = generateSequence(error as Throwable?) { it.cause }.take(4).joinToString(" → ") { "${it.javaClass.simpleName}: ${it.message ?: "без описания"}" }.ifBlank { "Ошибка запуска модели без подробностей." }
             } finally {
                 loadingModel = false
             }
@@ -418,7 +418,7 @@ fun KronixHome(onSignOut: () -> Unit) {
                                         try {
                                             ai.loadModel()
                                         } catch (error: Exception) {
-                                            aiError = error.localizedMessage ?: "Не удалось запустить модель."
+                                            aiError = generateSequence(error as Throwable?) { it.cause }.take(4).joinToString(" → ") { "${it.javaClass.simpleName}: ${it.message ?: "без описания"}" }.ifBlank { "Ошибка запуска модели без подробностей." }
                                         } finally {
                                             loadingModel = false
                                         }
