@@ -277,7 +277,12 @@ fun KronixHome(onSignOut: () -> Unit) {
         messages = messages + ChatMessage("user", question)
         prompt = ""
         if (!modelReady) {
-            messages = messages + ChatMessage("assistant", "Чтобы я мог отвечать, сначала установи локальную модель. Нажми на статус модели вверху.")
+            val status = if (hasModel) {
+                "Модель уже скачана. KRONIX ещё запускает её — подожди немного и попробуй снова."
+            } else {
+                "Чтобы я мог отвечать, сначала установи локальную модель. Нажми «Скачать модель»."
+            }
+            messages = messages + ChatMessage("assistant", status)
             return
         }
         messages = messages + ChatMessage("assistant", "")
@@ -355,7 +360,7 @@ fun KronixHome(onSignOut: () -> Unit) {
                 Text("Спроси что угодно — KRONIX готов помочь.",
                     color = Muted, fontSize = 13.sp,
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-                if (!modelReady) {
+                if (!hasModel) {
                     Spacer(Modifier.height(18.dp))
                     Surface(
                         color = Panel, shape = RoundedCornerShape(18.dp),
@@ -377,6 +382,7 @@ fun KronixHome(onSignOut: () -> Unit) {
                                                 Handler(Looper.getMainLooper()).post { downloadProgress = value }
                                             }
                                             hasModel = ai.hasModel
+                                            if (!hasModel) aiError = "Загрузка завершилась, но файл модели не найден."
                                         } catch (error: Exception) {
                                             aiError = error.localizedMessage ?: "Не удалось скачать модель."
                                         } finally {
@@ -387,6 +393,38 @@ fun KronixHome(onSignOut: () -> Unit) {
                                 enabled = !downloading,
                                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
                             ) { Text("Скачать", fontSize = 11.sp) }
+                        }
+                    }
+                } else if (!modelReady) {
+                    Spacer(Modifier.height(18.dp))
+                    Surface(
+                        color = Panel, shape = RoundedCornerShape(18.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(Modifier.padding(14.dp)) {
+                            Text(
+                                if (loadingModel) "Запускаю KRONIX…" else if (aiError.isNotBlank()) "Не удалось запустить модель" else "Модель скачана · подготовка к запуску",
+                                color = Color.White, fontSize = 12.sp
+                            )
+                            Text(
+                                aiError.ifBlank { "Qwen3 уже сохранена на телефоне. Повторно скачивать её не нужно." },
+                                color = Muted, fontSize = 10.sp
+                            )
+                            if (aiError.isNotBlank() && !loadingModel) {
+                                TextButton(onClick = {
+                                    scope.launch {
+                                        loadingModel = true
+                                        aiError = ""
+                                        try {
+                                            ai.loadModel()
+                                        } catch (error: Exception) {
+                                            aiError = error.localizedMessage ?: "Не удалось запустить модель."
+                                        } finally {
+                                            loadingModel = false
+                                        }
+                                    }
+                                }) { Text("Повторить запуск", color = Cyan) }
+                            }
                         }
                     }
                 }
